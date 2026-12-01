@@ -2,6 +2,13 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
+import 'leaflet/dist/leaflet.css';
+
+const MapPicker = dynamic(() => import('./MapPicker'), {
+  ssr: false,
+  loading: () => <p>نقشہ لوڈ ہو رہا ہے...</p>
+});
 
 export default function Home() {
   const [pickup, setPickup] = useState('');
@@ -11,7 +18,7 @@ export default function Home() {
 
   async function bookRide() {
     if (!pickup.trim() || !drop.trim()) {
-      alert('براہ کرم Pickup اور Drop Location درج کریں');
+      alert('براہ کرم Pickup اور Drop کی جگہ منتخب کریں');
       return;
     }
 
@@ -38,8 +45,7 @@ export default function Home() {
       );
 
       if (!response.ok) {
-        const error = await response.text();
-        throw new Error(error);
+        throw new Error(await response.text());
       }
 
       alert('آپ کی رائیڈ درخواست کامیابی سے جمع ہو گئی!');
@@ -47,7 +53,7 @@ export default function Home() {
       setDrop('');
     } catch (error) {
       console.error(error);
-      alert('رائیڈ محفوظ نہیں ہوئی۔ ڈیٹابیس کی اجازت یا کنکشن چیک کرنا ہوگا۔');
+      alert('رائیڈ محفوظ نہیں ہوئی۔ ڈیٹابیس کی اجازت چیک کریں۔');
     } finally {
       setLoading(false);
     }
@@ -58,7 +64,7 @@ export default function Home() {
       minHeight: '100vh',
       background: '#071827',
       color: 'white',
-      padding: '24px',
+      padding: '20px',
       fontFamily: 'Arial',
       textAlign: 'center'
     }}>
@@ -70,23 +76,39 @@ export default function Home() {
       <p>کراچی کی آسان اور محفوظ رائیڈ سروس</p>
 
       <div style={{
-        maxWidth: '450px',
-        margin: '30px auto',
-        padding: '22px',
+        maxWidth: '500px',
+        margin: '25px auto',
+        padding: '20px',
         background: '#10283a',
         borderRadius: '18px'
       }}>
-        <h2>اپنی رائیڈ منتخب کریں</h2>
+        <h2>Pickup Location</h2>
+        <p>نقشہ حرکت دے کر اپنی پک اپ جگہ منتخب کریں</p>
+
+        <MapPicker
+          onLocationChange={(loc) =>
+            setPickup(`${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}`)
+          }
+        />
 
         <input
-          placeholder="Pickup Location"
+          placeholder="Pickup Coordinates"
           value={pickup}
           onChange={e => setPickup(e.target.value)}
           style={inputStyle}
         />
 
+        <h2>Drop Location</h2>
+        <p>نقشہ حرکت دے کر اپنی منزل منتخب کریں</p>
+
+        <MapPicker
+          onLocationChange={(loc) =>
+            setDrop(`${loc.lat.toFixed(6)}, ${loc.lng.toFixed(6)}`)
+          }
+        />
+
         <input
-          placeholder="Drop Location"
+          placeholder="Drop Coordinates"
           value={drop}
           onChange={e => setDrop(e.target.value)}
           style={inputStyle}
@@ -117,7 +139,7 @@ export default function Home() {
             fontSize: '17px'
           }}
         >
-          {loading ? 'براہ کرم انتظار کریں...' : 'رائیڈ بک کریں'}
+          {loading ? 'انتظار کریں...' : 'رائیڈ بک کریں'}
         </button>
       </div>
 
@@ -132,7 +154,8 @@ export default function Home() {
 const inputStyle = {
   width: '100%',
   padding: '14px',
-  marginBottom: '15px',
+  marginTop: '12px',
+  marginBottom: '20px',
   borderRadius: '9px',
   border: '1px solid #345267',
   boxSizing: 'border-box' as const,
