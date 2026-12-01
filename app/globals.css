@@ -1,0 +1,27 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #071827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+button {
+  cursor: pointer;
+}
+
+input {
+  font-size: 16px;
+}
+
+main {
+  min-height: 100vh;
+}
+
+::selection {
+  background: #19c5d5;
+  color: #071827;
+}
